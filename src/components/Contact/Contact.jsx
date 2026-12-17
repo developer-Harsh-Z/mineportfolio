@@ -669,7 +669,7 @@ export default function Contact() {
           <h2 className="contact-heading">How do you want to reach me?</h2>
           <div className="mode-cards">
             
-            <div className="mode-card" onClick={() => setSelectedMode('dataform')}>
+            <div role="button" tabIndex={0} onKeyDown={e => {if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} className="mode-card" onClick={() => setSelectedMode('dataform')}>
               <div className="card-icon bouncing-bars">
                 <span></span><span></span><span></span>
               </div>
@@ -678,7 +678,7 @@ export default function Contact() {
               <span className="pill-tag">[keyboard]</span>
             </div>
 
-            <div className="mode-card" onClick={() => setSelectedMode('voicemail')}>
+            <div role="button" tabIndex={0} onKeyDown={e => {if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} className="mode-card" onClick={() => setSelectedMode('voicemail')}>
               <div className="card-icon spinning-reels">
                 <div className="reel"></div>
                 <div className="reel"></div>

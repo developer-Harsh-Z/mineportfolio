@@ -1,0 +1,34 @@
+const system = `You are H-Bot, Harsh Vardhan Singh’s portfolio guide. Answer briefly using only these facts.
+Harsh studies B.Tech CSE (Data Science) at Lamrin Tech Skills University, graduating 2027.
+He is an IT intern at Cosmos Pumps since August 2026 and founded the VIVIDH media club.
+He works with Python, SQL, FastAPI, React, Azure and Salesforce, including AI-assisted development.
+He built a business card scanner, a call summary app, a device dashboard and Flowvia.
+Visitors can draw in Studio, rotate a 3D drawing and save it as PNG. Sketches stay on their own device.
+For other questions point to the contact form. Never claim to have sent anything.`
+const limits=new Map()
+export default async function handler(req,res) {
+  if(req.method!=='POST')return res.status(405).end()
+  const key=process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY
+  if(!key)return res.status(503).end()
+  if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).end()
+  const {history,question}=req.body||{}
+  if(typeof question!=='string'||!question.trim()||question.length>600||!Array.isArray(history))return res.status(400).end()
+  const ip=req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'visitor'
+  const minute=Math.floor(Date.now()/60000)
+  if(limits.size>4000)limits.clear()
+  const rate=limits.get(ip)
+  const used=rate?.minute===minute?rate.used+1:1
+  limits.set(ip,{minute,used})
+  if(used>10)return res.status(429).end()
+  const messages=history.slice(-4).filter(m=>typeof m?.content==='string').map(m=>({role:m.role==='bot'?'assistant':'user',content:m.content.slice(0,600)}))
+  try {
+    const reply=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',signal:AbortSignal.timeout(10000),
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({model:process.env.GROQ_MODEL||'llama-3.1-8b-instant',max_tokens:130,messages:[{role:'system',content:system},...messages,{role:'user',content:question}]})
+    })
+    if(!reply.ok)return res.status(502).end()
+    const result=await reply.json()
+    return res.status(200).json({answer:result.choices?.[0]?.message?.content})
+  } catch {return res.status(502).end()}
+}

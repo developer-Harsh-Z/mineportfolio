@@ -1,3 +1,5 @@
+import { kinetic } from './kinetic.js'
+import { board } from './board.js'
 const projects = [
   ['Card scanner','AI','Python · Azure Functions · Salesforce','A photo becomes a contact, ready for review.','I built a mobile web app that extracts contact details from business cards. The user reviews each field before saving a contact or creating a Salesforce lead. I checked 420 fields across 30 cards against a manually labelled sheet. The model got 391 right, and the median extraction took 2.7 seconds.','#ff6029','#191511'],
   ['Flowvia','Apps','React Native · Expo · Supabase','An offline-first planner for tasks and habits.','I built a productivity app that keeps routines, tasks and journal entries together. WatermelonDB lets the app work offline. I set up GitHub Actions to publish over-the-air updates through Expo.','#22201e','#c5ec86','flowia'],
@@ -70,20 +72,24 @@ export function initFolio(root){
     root.classList.toggle('night',dark)
     $('.theme').setAttribute('aria-label','Switch to '+(dark?'light':'dark')+' mode')
   }
-  try{theme(localStorage.getItem('folio-mode')==='dark')}catch{theme(false)}
+  try{theme(localStorage.getItem('kinetic-mode')!=='light')}catch{theme(true)}
   on($('.theme'),'click',()=>{
     theme(!root.classList.contains('night'))
-    try{localStorage.setItem('folio-mode',root.classList.contains('night')?'dark':'light')}catch{/* private mode */}
+    try{localStorage.setItem('kinetic-mode',root.classList.contains('night')?'dark':'light')}catch{/* private mode */}
   })
-  const art=$('.art')
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    on(art,'pointermove',e=>{
-      const box=art.getBoundingClientRect()
-      art.style.setProperty('--mx',((e.clientX-box.left)/box.width-.5)*12+'px')
-      art.style.setProperty('--my',((e.clientY-box.top)/box.height-.5)*8+'px')
-    })
-    on(art,'pointerleave',()=>art.removeAttribute('style'))
-  }
+  const stopScene=kinetic(root,on)
+  const stopBoard=board(root,on)
+  const reveal=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}
+  },{threshold:.03})
+  root.querySelectorAll('.block').forEach(el=>{el.classList.add('enter');reveal.observe(el)})
+  on($('.gallery'),'pointermove',e=>{
+    const card=e.target.closest('.project')
+    if(!card||root.classList.contains('still')||e.pointerType==='touch')return
+    const r=card.getBoundingClientRect()
+    card.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*15+'deg')
+    card.style.setProperty('--ty',(.5-(e.clientY-r.top)/r.height)*15+'deg')
+  })
   let timer
   on($('.copy'),'click',async()=>{
     try{await navigator.clipboard.writeText($('.mail a').textContent);$('.copy').textContent='Copied!'}
@@ -93,5 +99,5 @@ export function initFolio(root){
   })
   const anchor=document.getElementById(location.hash.slice(1))
   if(anchor)anchor.scrollIntoView({behavior:'instant'})
-  return ()=>{events.abort();clearTimeout(timer)}
+  return ()=>{stopScene();stopBoard();reveal.disconnect();events.abort();clearTimeout(timer)}
 }

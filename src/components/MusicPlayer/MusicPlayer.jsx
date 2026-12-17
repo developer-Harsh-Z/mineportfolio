@@ -240,7 +240,7 @@ const MusicPlayer = () => {
     <div className="player-wrapper" ref={containerRef}>
       <div 
         className={`capsule ${isExpanded ? 'expanded' : ''} ${!isPlaying ? 'paused' : ''}`}
-        onClick={handleToggleExpand}
+        tabIndex={0} aria-label="Music player" onKeyDown={e=>{if(e.target===e.currentTarget && e.key==='Enter')handleToggleExpand()}} onClick={handleToggleExpand}
       >
         <div className="cassette-toggle">
           {isPlaying ? (
@@ -293,7 +293,7 @@ const MusicPlayer = () => {
 
             {/* Controls */}
             <div className="player-controls">
-              <button className="control-btn" onClick={togglePlay}>
+              <button className="control-btn" aria-label={isPlaying?'Pause track':'Play track'} onClick={togglePlay}>
                 {isPlaying ? (
                   <div className="pause-icon">
                     <div className="pause-bar"></div>
@@ -303,7 +303,7 @@ const MusicPlayer = () => {
                   <div className="play-icon"></div>
                 )}
               </button>
-              <button className={`control-btn shuffle-btn ${isShuffling ? 'spinning' : ''}`} onClick={handleShuffle}>
+              <button className={`control-btn shuffle-btn ${isShuffling ? 'spinning' : ''}`} aria-label="Shuffle music" onClick={handleShuffle}>
                 <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="23 4 23 10 17 10"></polyline>
                   <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>

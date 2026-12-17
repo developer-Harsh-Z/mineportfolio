@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import styles from './hbot.module.css';
 
 const SECTION_POSITIONS = {
-  hero: 0.08,
+  hero: 0.08, studio: 0.4,
   about: 0.22,
   skills: 0.38,
   projects: 0.55,
@@ -11,24 +11,15 @@ const SECTION_POSITIONS = {
 };
 
 const TOUR_SCRIPT = [
-  { section: 'hero', lines: ["Hey! I'm H-Bot 🤖", "This is Harsh's world.", "Let's explore it together. 👇"], pauseMs: 3000 },
-  { section: 'about', lines: ["Chapter 01 — The Origin.", "Started with spreadsheets.", "Ended up building AI. 📖"], pauseMs: 3500 },
-  { section: 'skills', lines: ["Chapter 02 — The Arsenal.", "AI · Data · Analytics · Leadership.", "Hover the cards to see depth. 👆"], pauseMs: 3000 },
-  { section: 'projects', lines: ["Chapter 03 — The Work.", "Real data. Real problems.", "Real solutions. 🔥"], pauseMs: 3000 },
-  { section: 'leadership', lines: ["Chapter 04 — The Leader.", "He builds AND leads.", "Clubs. Teams. Events."], pauseMs: 3000 },
-  { section: 'contact', lines: ["Chapter 05 — The End.", "That's the tour! 🎉", "Click me anytime to chat. 👋"], pauseMs: 4000 }
-];
+  { section:'hero',lines:["I'm H-Bot. Drag the sculpture to rotate it or use the arrows to change its shape."],pauseMs:2400 },
+  { section:'projects',lines:["Pick a project to see how Harsh built it."],pauseMs:2300 },
+  { section:'studio',lines:["Your turn! Sketch, type, spin it in 3D and save a PNG."],pauseMs:2900 },
+  { section:'about',lines:["Harsh builds apps with Python and AI. Meet the person behind the projects."],pauseMs:2300 },
+  { section:'leadership',lines:["Harsh founded VIVIDH, his university media club."],pauseMs:2300 },
+  { section:'contact',lines:["Leave a text or voice message. Click me anytime for a chat."],pauseMs:2600 }
+].filter(step => step.section !== 'studio' || window.location.pathname !== '/classic')
 
-const HBOT_SYSTEM_PROMPT = `You are H-Bot, a witty AI robot on harshvardhansingh.me. Short punchy sentences (max 3). Helpful nerdy energy.
-ABOUT HARSH:
-- Role: Data Science student, AI/ML builder, Data Analyst, Leader
-- Skills: Python, Scikit-learn, TensorFlow, PyTorch, Pandas, NumPy, SQL, Power BI, Matplotlib, Seaborn
-- Projects: ML Prediction Engine, Analytics Dashboard, NLP Sentiment Analyser, Data Pipeline Automation
-- Leadership: Led college Data Science Club (30+ members), Project Lead ML team (5 people)
-- Location: Delhi, India
-RULES: If asked something not above, say "Harsh didn't upload that yet 🤖" Answer "should I hire Harsh?" with "Obviously. They're the generalist move." Keep replies under 80 tokens.
-CONVERSATION: If you know the user's name, use it naturally. If they just told you their name, say something like "Nice to meet you, [Name]!"`;
-
+import { guideReply } from '../../guide.js'
 const HBot = () => {
   const [mode, setMode] = useState(() => {
     return localStorage.getItem('hbot-dismissed') ? 'idle_walking' : 'idle';
@@ -69,7 +60,7 @@ const HBot = () => {
       });
     }, { threshold: 0.2, rootMargin: "-30% 0px -30% 0px" }); 
 
-    ['hero', 'about', 'skills', 'projects', 'leadership', 'contact'].forEach(id => {
+    ['hero', 'studio', 'about', 'skills', 'projects', 'leadership', 'contact'].forEach(id => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -275,44 +266,15 @@ const HBot = () => {
     setIsTyping(true);
 
     try {
-      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-      
-      if (!apiKey) {
-        throw new Error("Groq API key not configured");
-      }
+      const res = await fetch('/api/hbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({history:chatHistory.slice(-4), question:userMsg.slice(0,600)})
+      })
+      if(!res.ok) throw new Error(String(res.status))
+      const botReply = (await res.json()).answer
+      if(!botReply) throw new Error('No answer')
 
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: "qwen/qwen3.8-27b", // Using an available model on the current API key
-          messages: [
-            { role: "system", content: HBOT_SYSTEM_PROMPT + (userName ? `\nUSER NAME: ${userName}` : "") },
-            ...chatHistory.slice(-3).map(msg => ({
-              role: msg.role === 'bot' ? 'assistant' : msg.role,
-              content: msg.content
-            })),
-            { role: 'user', content: userMsg }
-          ],
-          max_tokens: 80, // Keeping it punchy to stay under TPM limits
-          temperature: 0.7,
-          stream: false
-        })
-      });
-
-      const data = await res.json();
-      console.log("[HBot] Groq Response:", res.status, data.error || "success");
-      
-      if (!res.ok) {
-        const errorMsg = data.error?.message || JSON.stringify(data.error) || "Unknown error";
-        throw new Error(`${res.status}: ${errorMsg}`);
-      }
-      
-      const botReply = data.choices?.[0]?.message?.content?.trim() || "My circuits need a reboot! 🤖";
-      
       // If we don't have a name and the bot asked/detected one
       if (!userName) {
         const commonGreetings = ['hi', 'hey', 'hello', 'yo', 'sup', 'hbot', 'bot', 'yes', 'no'];
@@ -336,15 +298,7 @@ const HBot = () => {
       console.error("[HBot] Error:", error.message);
       
       // Provide helpful error messages
-      let fallbackMsg = "My circuits are a bit fuzzy! 🤖";
-      if (error.message.includes("429")) {
-        fallbackMsg = "I'm getting too many requests. Try again in a moment! 🤖";
-      } else if (error.message.includes("401") || error.message.includes("Unauthorized")) {
-        fallbackMsg = "My API credentials need refreshing. Check back soon! 🤖";
-      } else if (error.message.includes("not configured")) {
-        fallbackMsg = "Harsh hasn't set up my brain yet! 🤖";
-      }
-      
+      const fallbackMsg = guideReply(userMsg)
       setChatHistory(prev => [...prev, { role: 'bot', content: fallbackMsg }]);
     } finally {
       setIsTyping(false);
@@ -457,7 +411,7 @@ const HBot = () => {
         )}
 
         {/* Robot Body */}
-        <div className={`${styles['hbot-visual']} ${isWalking ? styles['walking'] : ''} ${mode === 'sleeping' ? styles['sleeping'] : ''} ${mode === 'sitting' ? styles['sitting'] : ''}`} style={{ transform: `scaleX(${facing})` }}>
+        <div role="button" tabIndex={0} aria-label="Chat with H-Bot" onKeyDown={e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat()}}} className={`${styles['hbot-visual']} ${isWalking ? styles['walking'] : ''} ${mode === 'sleeping' ? styles['sleeping'] : ''} ${mode === 'sitting' ? styles['sitting'] : ''}`} style={{ transform: `scaleX(${facing})` }}>
           <div className={styles['hbot-head']}>
             <div className={styles['hbot-antenna']}></div>
             <div className={`${styles['hbot-eye']} ${styles['left']} ${mode === 'sleeping' ? styles['sleeping'] : ''}`}></div>
