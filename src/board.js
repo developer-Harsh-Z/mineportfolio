@@ -94,7 +94,15 @@ export function board(root,on){
     on($(sel),'click',()=>{if(cloud)stop();a();repaint()})
   }
   on($('.download'),'click',()=>{
-    const a=document.createElement('a');a.download='harsh-studio.png';a.href=canvas.toDataURL();a.click()
+    const dialog=document.createElement('dialog')
+    dialog.setAttribute('aria-label','Save your sketch')
+    dialog.innerHTML='<button class="close" aria-label="Close image">×</button><img alt="Your exported sketch" style="display:block;width:100%;border-radius:12px;margin-bottom:16px"><a download="harsh-studio.png" class="pill" style="width:fit-content">Download PNG ↓</a><p style="margin-top:16px">You can also long-press or right-click the image to save it.</p>'
+    const image=dialog.querySelector('img'),link=dialog.querySelector('a')
+    image.src=link.href=canvas.toDataURL('image/png')
+    root.append(dialog)
+    dialog.querySelector('button').onclick=()=>dialog.close()
+    dialog.onclose=()=>dialog.remove()
+    dialog.showModal()
   })
   const obs=new IntersectionObserver(([e])=>{if(!e.isIntersecting&&cloud)stop()});obs.observe(panel)
   repaint(false)
