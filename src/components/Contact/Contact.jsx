@@ -66,6 +66,7 @@ const ModeA = () => {
   const [intent, setIntent] = useState('Just Saying Hi');
   const [message, setMessage] = useState('');
   
+  const [formError, setFormError] = useState('')
   const [emailValid, setEmailValid] = useState(null);
   const [sentiment, setSentiment] = useState(0);
   const [wordCount, setWordCount] = useState(0);
@@ -139,11 +140,13 @@ const ModeA = () => {
   };
 
   const handleSend = async () => {
-    if (!name || !emailValid || !message) {
-      if (!emailValid) validateEmail();
+    validateEmail();
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message.trim()) {
+      setFormError('Enter your name, a valid email and a message.')
       return;
     }
 
+    setFormError('');
     setSubmitting(true);
     setSendState('sending');
 
@@ -165,7 +168,6 @@ const ModeA = () => {
     } catch (err) {
       console.error('Submission error:', err);
       setSendState('error');
-      setSubmitting(false);
     }
   };
 
@@ -190,7 +192,7 @@ const ModeA = () => {
             )}
             {sendState === 'error' && (
               <div className="send-error">
-                <div className="terminal-line">✗ Failed to send. Check your connection and try again.</div>
+                <div className="terminal-line">Message could not be sent. <a href={'mailto:harshvardhansingh.ds@gmail.com?subject='+encodeURIComponent(intent)+'&body='+encodeURIComponent(message+'\n\n'+name+'\n'+email)}>Open an email draft instead ↗</a></div>
                 <button className="run-send-btn" style={{marginTop:'16px'}} onClick={() => { setSubmitting(false); setSendState('idle'); }}>
                   ↩ try again
                 </button>
@@ -203,7 +205,7 @@ const ModeA = () => {
               <input 
                 type="text" 
                 className="contact-input" 
-                placeholder="your name here_" 
+                aria-label="Your name" placeholder="Your name" 
                 value={name} 
                 onChange={e => setName(e.target.value)} 
               />
@@ -213,7 +215,7 @@ const ModeA = () => {
               <input 
                 type="email" 
                 className="contact-input" 
-                placeholder="your email_" 
+                aria-label="Your email" placeholder="Your email" 
                 value={email} 
                 onChange={e => setEmail(e.target.value)}
                 onBlur={validateEmail}
@@ -239,14 +241,15 @@ const ModeA = () => {
             <div className="field-group">
               <textarea 
                 className="contact-input" 
-                placeholder="write your message..." 
+                aria-label="Message" placeholder="Write your message…" 
                 rows="6"
                 value={message}
                 onChange={e => setMessage(e.target.value)}
               ></textarea>
             </div>
 
-            <button className="run-send-btn" onClick={handleSend}>run send_message.py</button>
+            {formError && <p role="alert">{formError}</p>}
+            <button className="run-send-btn" onClick={handleSend}>Send message ↗</button>
           </>
         )}
       </div>
@@ -495,7 +498,7 @@ const ModeB = () => {
   };
 
   const handleSubmit = async () => {
-    if (!name || !email) {
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       alert('Please fill in your name and email before sending.');
       return;
     }
@@ -600,21 +603,21 @@ const ModeB = () => {
              <input 
                 type="text" 
                 className="contact-input" 
-                placeholder="your name here_" 
+                aria-label="Your name" placeholder="Your name" 
                 value={name} 
                 onChange={e => setName(e.target.value)} 
               />
               <input 
                 type="email" 
                 className="contact-input" 
-                placeholder="your email_" 
+                aria-label="Your email" placeholder="Your email" 
                 value={email} 
                 onChange={e => setEmail(e.target.value)}
               />
           </div>
           {sendState === 'error' && (
             <div className="send-error" style={{marginBottom:'12px'}}>
-              <div className="terminal-line">✗ Failed to send. Check your connection.</div>
+              <div className="terminal-line">Voice message could not be sent. <a href={audioUrl} download="voice-note.webm">Save the recording</a> and attach it to <a href="mailto:harshvardhansingh.ds@gmail.com">an email</a>.</div>
             </div>
           )}
           <button
@@ -666,14 +669,14 @@ export default function Contact() {
       
       {!selectedMode ? (
         <div className="mode-picker scroll-reveal">
-          <h2 className="contact-heading">How do you want to reach me?</h2>
+          <h2 className="contact-heading">Text or voice?</h2>
           <div className="mode-cards">
             
             <div role="button" tabIndex={0} onKeyDown={e => {if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} className="mode-card" onClick={() => setSelectedMode('dataform')}>
               <div className="card-icon bouncing-bars">
                 <span></span><span></span><span></span>
               </div>
-              <h3 className="card-label">The Data Form</h3>
+              <h3 className="card-label">Write a message</h3>
               <p className="card-subline">Your words, visualised live</p>
               <span className="pill-tag">[keyboard]</span>
             </div>
@@ -683,8 +686,8 @@ export default function Contact() {
                 <div className="reel"></div>
                 <div className="reel"></div>
               </div>
-              <h3 className="card-label">The Voicemail</h3>
-              <p className="card-subline">Record. Transcribe. Send.</p>
+              <h3 className="card-label">Leave a voice note</h3>
+              <p className="card-subline">Listen back before sending</p>
               <span className="pill-tag">[microphone]</span>
             </div>
 
@@ -700,7 +703,7 @@ export default function Contact() {
       <div className="social-links contact-socials scroll-reveal">
         <a href="https://github.com/developer-Harsh-Z" target="_blank" rel="noreferrer">GitHub ↗</a>
         <a href="https://linkedin.com/in/harshvardhansingh775" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-        <a href="./Harsh_Resume.pdf" target="_blank" rel="noreferrer">Resume ↗</a>
+        <a href="mailto:harshvardhansingh.ds@gmail.com?subject=Resume%20request">Request résumé ↗</a>
       </div>
     </section>
   );

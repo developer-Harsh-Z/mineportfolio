@@ -2,7 +2,7 @@
 <canvas id="sky" aria-hidden="true"></canvas><header>
 <a class="mark" href="#hero" aria-label="Harsh Vardhan Singh home">hvs<span>.</span></a>
 <nav id="links"><a href="#projects">Work</a><a href="#studio">Studio</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#reach">Contact</a></nav>
-<div class="tools"><button class="pause" aria-label="Pause motion">Ⅱ</button><button class="theme" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button><a class="pill" href="mailto:harshvardhansingh.ds@gmail.com">Let's talk <i>↗</i></a><button class="hamb" aria-expanded="false" aria-controls="links" aria-label="Toggle menu">☰</button></div>
+<div class="tools"><button class="pause" aria-label="Pause motion">Ⅱ</button><button class="theme" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button><a class="pill" href="#reach">Let's talk <i>↗</i></a><button class="hamb" aria-expanded="false" aria-controls="links" aria-label="Toggle menu">☰</button></div>
 </header>
 <main>
 <section class="cover">
@@ -35,16 +35,16 @@
 <div class="band" id="skills"><div></div></div>
 <section class="block" id="projects">
 <div class="eyebrow">01 / Portfolio</div><h2>Selected work<span>.</span></h2>
-<div class="filters" role="group" aria-label="Project filters"></div><div class="viewtools"><button class="switchView" aria-pressed="true">Show grid</button><div class="decktools"><button class="prevWork" aria-label="Previous project">←</button><span class="count" aria-live="polite"></span><button class="nextWork" aria-label="Next project">→</button></div></div><div class="gallery"></div>
+<div class="workbar"><div class="filters" role="group" aria-label="Project filters"></div><div class="viewtools"><button class="switchView" aria-pressed="true">Show grid</button><div class="decktools"><button class="prevWork" aria-label="Previous project">←</button><span class="count" aria-live="polite"></span><button class="nextWork" aria-label="Next project">→</button></div></div></div><div class="gallery"></div>
 </section>
 <section id="studio" class="block">
 <div class="eyebrow">02 / Visitor studio</div>
 <h2>Visitor studio<span>.</span></h2>
-<p class="instruction">Draw a little something, sign your name or type a note. Turn it into a 3D constellation on the homepage.</p>
+<p class="instruction">Draw a line or type your name. Try Mirror for a symmetrical sketch, then launch it into orbit on the homepage.</p>
 <div class="desk">
 <div class="brushes">
 <button data-tool="pen" aria-pressed="true">✎ Pen</button><button data-tool="erase" aria-pressed="false">Eraser</button><button data-tool="text" aria-pressed="false">T Text</button>
-<input class="size" aria-label="Brush size" type="range" min="4" max="32" value="9"/>
+<button class="mirror" aria-pressed="false">◫ Mirror</button><input class="size" aria-label="Brush size" type="range" min="4" max="32" value="9"/>
 <div class="colors"><button style="background:#211c34" data-ink="#211c34" aria-label="Black ink" aria-pressed="true"></button><button style="background:#7842f8" data-ink="#7842f8" aria-label="Purple ink" aria-pressed="false"></button><button style="background:#f24275" data-ink="#f24275" aria-label="Pink ink" aria-pressed="false"></button><button style="background:#078585" data-ink="#078585" aria-label="Teal ink" aria-pressed="false"></button><button style="background:#ff772e" data-ink="#ff772e" aria-label="Orange ink" aria-pressed="false"></button></div>
 <button class="undo">↶ Undo</button><button class="redo">↷ Redo</button><button class="clear">Clear</button>
 </div>
@@ -52,16 +52,16 @@
 <div class="sheet"><canvas aria-label="Drawing board"></canvas><div class="hint">Make your mark ✦</div></div>
 <div class="brushes"><small class="note" aria-live="polite">Your sketch stays in this browser.</small><button class="launch">✧ Launch into orbit</button><button class="depth" aria-pressed="false">View in 3D</button><button class="download">Save PNG ↓</button></div>
 </div></section>
-<section class="block split" id="about"><div><div class="eyebrow">03 / About</div><h2>Behind <br>the build<span>.</span></h2><div class="headshot"><img alt="Harsh Vardhan Singh" loading="lazy" src="/images/harsh_img.webp"></div></div>
+<section class="block split" id="about"><div><div class="eyebrow">03 / About</div><h2>About <br>me<span>.</span></h2><div class="headshot"><span>HVS / INDIA</span><img alt="Harsh Vardhan Singh" loading="lazy" src="/images/harsh_img.webp"></div></div>
 <div class="bio"><p>I’m Harsh, a computer science student at Lamrin Tech Skills University, specialising in data science.</p><p>At Cosmos Pumps, I work on AI applications and help people use them. I use AI coding tools, review the output and test on real devices. A recurring lesson from field testing is how differently two phones can handle the same call.</p>
 <div class="stack"><b>Development</b>Python · FastAPI · PostgreSQL · React</div><div class="stack"><b>AI &amp; data</b>scikit-learn · NLP · Power BI · Pandas</div><div class="stack"><b>Delivery</b>Azure · GitHub Actions · pytest · Docker</div></div></section>
-<section class="block" id="experience"><div class="eyebrow">04 / Experience</div><h2>Along the way<span>.</span></h2>
+<section class="block" id="experience"><div class="eyebrow">04 / Experience</div><h2>My timeline<span>.</span></h2>
 <div class="timeline"></div>
-<div id="leadership">National Ideathon winner · 54th ISTE Convention &nbsp; / &nbsp; First place · Yuva Fest Hackathon</div>
+<div id="leadership"><div><small>Winner / 54th ISTE Convention</small>National Ideathon</div><div><small>First place</small>Yuva Fest Hackathon</div></div>
 <a class="under extended" href="/experience">Full experience &amp; leadership <i>↗</i></a></section>
 <section id="reach" class="block"><div class="eyebrow">05 / Contact</div><h2>Let’s talk<span>.</span></h2>
-<div class="mail"><a href="mailto:harshvardhansingh.ds@gmail.com">harshvardhansingh.ds@gmail.com</a><button class="copy" aria-live="polite">Copy email</button></div>
-<div class="end"><div><a href="https://github.com/developer-Harsh-Z">GitHub ↗</a><a href="https://www.linkedin.com/in/harshvardhansingh775/">LinkedIn ↗</a><a class="extended" href="#contact">Text or voice message ↓</a><a class="extended" href="/classic">Classic site ↗</a></div></div></section>
-</main>
+<p class="instruction">Have a project in mind or a role to discuss? Send me a note.</p><div class="mail"><a href="mailto:harshvardhansingh.ds@gmail.com">harshvardhansingh.ds@gmail.com</a><button class="copy" aria-live="polite">Copy email</button></div>
+<div class="end"><div><a href="https://github.com/developer-Harsh-Z">GitHub ↗</a><a href="https://www.linkedin.com/in/harshvardhansingh775/">LinkedIn ↗</a><a class="extended" href="#contact">Text or voice message ↓</a><a href="mailto:harshvardhansingh.ds@gmail.com?subject=Resume%20request">Request résumé ↗</a><a class="extended" href="/classic">Classic site ↗</a></div></div></section>
+</main><div class="reading" aria-hidden="true"></div><a class="jump" href="#hero" aria-label="Return to navigation" hidden>↑</a>
 <dialog aria-labelledby="case-title"><button class="close" aria-label="Close project">×</button><div class="case"></div></dialog>
 </div>

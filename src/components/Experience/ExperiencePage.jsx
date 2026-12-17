@@ -259,7 +259,7 @@ export default function ExperiencePage() {
 
         {/* Navbar */}
         <nav id="navbar" className="scrolled" style={{ zIndex: 300 }}>
-          <div className="logo"><Link to="/" style={{ color:'inherit', textDecoration:'none' }}>H<span>.</span></Link></div>
+          <div className="logo"><Link to="/" style={{ color:'inherit', textDecoration:'none' }}>hvs<span>.</span></Link></div>
           <div className="nav-links"><Link to="/">← Back to Home</Link></div>
           <div className="nav-actions mobile-only-back">
             <Link to="/" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "var(--text-primary)", textDecoration: "none", border: "1px solid var(--border)", padding: "6px 12px", borderRadius: "20px" }}>← Back</Link>
@@ -268,9 +268,9 @@ export default function ExperiencePage() {
 
         {/* Hero */}
         <motion.div className="exp-hero" style={{ opacity: heroOpacity }}>
-          <div className="ghost-number-section" aria-hidden="true" style={{ opacity:0.06, userSelect:'none' }}>05</div>
-          <h1 className="section-heading">The <span className="italic highlight">Journey.</span></h1>
-          <p className="exp-subtitle">// Scroll to flip through the files</p>
+          <div className="ghost-number-section" aria-hidden="true" style={{ opacity:0.06, userSelect:'none' }}>04</div>
+          <h1 className="section-heading">My <span className="italic highlight">timeline.</span></h1>
+          <p className="exp-subtitle">Scroll to explore my work and leadership roles</p>
           <div className="exp-arrow">↓</div>
         </motion.div>
 
@@ -281,7 +281,7 @@ export default function ExperiencePage() {
         >
           {/* Cabinet label */}
           <div className="cabinet-label">
-            <span className="cabinet-tag">CHAPTER 05</span>
+            <span className="cabinet-tag">04 / EXPERIENCE</span>
             <span className="cabinet-title">Work & Leadership</span>
             <div className="cabinet-line" />
           </div>

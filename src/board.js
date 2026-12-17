@@ -7,7 +7,20 @@ export function board(root,on){
   let strokes=[],redo=[],color='#211c34',tool='pen',path,rot=0,lastX,frame,cloud=null
   try{const data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data))strokes=data}catch{/* optional storage */}
   const say=msg=>$('.note').textContent=msg
+  let mirror=false
+  on($('.mirror'),'click',()=>{
+    mirror=!mirror
+    $('.mirror').setAttribute('aria-pressed',mirror)
+    choose('pen')
+    say(mirror?'Draw on either side to mirror your strokes.':'Normal drawing enabled.')
+  })
   function stroke(s){
+    paint(s)
+    if(s.mirror&&s.type!=='text'){
+      ink.save();ink.translate(w,0);ink.scale(-1,1);paint(s);ink.restore()
+    }
+  }
+  function paint(s){
     ink.lineWidth=s.size;ink.lineCap='round';ink.lineJoin='round'
     ink.globalCompositeOperation=s.type==='erase'?'destination-out':'source-over'
     ink.strokeStyle=ink.fillStyle=s.color
@@ -22,8 +35,8 @@ export function board(root,on){
     }
   }
   function paper(){
-    ctx.fillStyle='#f8f7ff';ctx.fillRect(0,0,w,h)
-    ctx.fillStyle='#cec9df'
+    ctx.fillStyle='#eff9f5';ctx.fillRect(0,0,w,h)
+    ctx.fillStyle='#afcec8'
     for(let y=18;y<h;y+=36)for(let x=18;x<w;x+=36)ctx.fillRect(x,y,3,3)
     ctx.drawImage(layer,0,0)
   }
@@ -39,7 +52,7 @@ export function board(root,on){
     paper();say('Your sketch stays in this browser.')
   }
   function show(){
-    ctx.fillStyle='#100f1d';ctx.fillRect(0,0,w,h)
+    ctx.fillStyle='#061615';ctx.fillRect(0,0,w,h)
     const c=Math.cos(rot),s=Math.sin(rot)
     for(const [x,y,z,col] of cloud){
       const scale=840/(1200+s*x-c*z)
@@ -53,7 +66,7 @@ export function board(root,on){
     const pixels=ink.getImageData(0,0,w,h).data,arr=[]
     for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3){
       const i=(y*w+x)*4
-      if(pixels[i+3]>60)arr.push([x-600,y-360,100*Math.sin(x/146)*Math.cos(y/122),pixels[i]<55&&pixels[i+1]<55?'#cebcff':`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`])
+      if(pixels[i+3]>60)arr.push([x-600,y-360,100*Math.sin(x/146)*Math.cos(y/122),pixels[i]<55&&pixels[i+1]<55?'#62ffcc':`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`])
     }
     if(!arr.length)return say('Draw something first, then try 3D.')
     cloud=arr.filter((_,i)=>i%Math.ceil(arr.length/18000)===0)
@@ -95,7 +108,7 @@ export function board(root,on){
     if(tool==='text'&&!text){say('Type a message first, then tap the board.');$('.typein').focus();return}
     const p=pt(e),size=Number($('.size').value)
     if(tool==='text'){p[0]=Math.min(w-120,p[0]);p[1]=Math.max(70,p[1])}
-    path={type:tool,color,size:tool==='erase'?size*4:size,points:[p],text:tool==='text'?text:''}
+    path={mirror,type:tool,color,size:tool==='erase'?size*4:size,points:[p],text:tool==='text'?text:''}
     strokes.push(path);redo=[];repaint(false)
   })
   on(canvas,'pointermove',e=>{
