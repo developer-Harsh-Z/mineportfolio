@@ -187,3 +187,59 @@ body:has(.folio)::after{display:none}
 .folio .projects-index{font:14px monospace}
 .folio .hint[hidden]{display:none}
 @media (max-width:760px){.folio .tools{gap:3px}.folio .pause{min-width:26px}.folio .tools .pill{font-size:12px}.folio .theme{width:30px}}
+.folio{position:relative;isolation:isolate}
+.folio.night{--paper:#050610;--accent:#a6c6ff;--muted:#b8c4de;--line:#aabef42b}
+.folio #sky{position:absolute;inset:-2% auto auto -4%;top:-40px;width:108%;height:min(110vh,83vw);pointer-events:none;z-index:-1;opacity:.8}
+.folio .cover:before{background:radial-gradient(ellipse at 72% 47%,#3a56ad40,transparent 46%),radial-gradient(ellipse at 86% 55%,#ad40391a,transparent 32%)}
+.folio .pill.orange{color:white;background:linear-gradient(115deg,#425dcd,#7347d9);border:1px solid #c5ccff77;box-shadow:0 6px 42px #4e63fb39}
+.folio .status{font-weight:400;letter-spacing:.16em}
+.folio .status b{background:#92fed9}
+.folio h1{font-weight:600;letter-spacing:-.075em;line-height:.9;font-size:min(8.8vw,146px)}
+.folio h1 em{font-family:Georgia,serif;font-size:1em;letter-spacing:-.075em}
+.folio .cover{padding:4vw 0 6vw;min-height:min(79svh,64vw)}
+.folio .art{isolation:isolate}
+.folio .art #horizon,.folio .art #dust{position:absolute;width:139%;height:139%;top:-22%;left:-19.5%;touch-action:pan-y;pointer-events:none}
+.folio .art #dust{cursor:grab;pointer-events:auto}
+.folio .art #dust:active{cursor:grabbing}
+.folio .art #sculpt,.folio .art:not([data-mode="0"]) #horizon,.folio .art:not([data-mode="0"]):not([data-mode="4"]) #dust{visibility:hidden}
+.folio .art:is([data-mode="1"],[data-mode="2"],[data-mode="3"]) #sculpt{visibility:visible}
+.folio .art[data-mode="4"] #dust{width:112%;height:112%;left:-6%;top:-9%}
+.folio .backStudio{position:absolute;top:4%;left:8%;z-index:3;border:1px solid var(--line);padding:10px 15px;border-radius:30px}
+.folio .shapeName{width:128px}
+.folio .band{position:relative;background:var(--paper);z-index:1}
+.folio .band span{font-size:clamp(16px,1.5vw,25px);font-weight:400;letter-spacing:-.025em}
+.folio .band span:after{content:'✦';font-size:.88em}
+.folio .block{position:relative}
+.folio .viewtools,.folio .decktools{display:flex;align-items:center;gap:14px}
+.folio .viewtools{justify-content:space-between;margin:-8px 0 28px}
+.folio .decktools[hidden]{display:none}
+.folio .viewtools button{border:1px solid var(--line);padding:10px 16px;border-radius:28px;font-size:14px}
+.folio .viewtools button:hover{background:var(--ink);color:var(--paper)}
+.folio .count{font:13px monospace}
+.folio .gallery.carousel{position:relative;display:block;height:min(35vw,590px);perspective:1300px;touch-action:pan-y}
+.folio .carousel:before{content:'';position:absolute;inset:-14% -5%;background:radial-gradient(ellipse,var(--halo),transparent 65%);pointer-events:none}
+.folio .carousel .project{position:absolute;top:0;left:24%;width:52%;padding:12px 12px 24px;border-radius:23px;background:var(--paper);border:1px solid var(--line);box-shadow:0 28px 60px #0004;transform:translate3d(calc(var(--order)*71%),calc(var(--depth)*4%),calc(var(--depth)* -255px)) rotateY(calc(var(--order)* -37deg));transition:transform .75s cubic-bezier(.19,.86,.21,1),opacity .4s;opacity:calc(1 - var(--depth)*.35);backface-visibility:hidden}
+.folio .carousel .project.away{opacity:0;pointer-events:none}
+.folio .carousel .caption,.folio .carousel .blurb{padding:0 12px}
+.folio .brushes button.launch{background:linear-gradient(110deg,#3555cd,#7232cb);border-color:#a59bf2;color:white}
+.folio .desk{background:linear-gradient(130deg,#8385f017,#6b568b09);box-shadow:0 25px 100px #5037bf24}
+.folio .brushes{padding:15px}
+.folio .sheet{margin:0 12px;border-radius:16px;overflow:hidden}
+@media(max-width:1100px){.folio .gallery.carousel{height:calc(26vw + 155px)}}
+@media(max-width:760px){
+.folio .cover{padding:40px 0 65px}
+.folio .art #dust,.folio .art #horizon{width:122%;height:122%;top:-11%;left:-11%}
+.folio #sky{height:940px}
+.folio h1{font-size:min(14.4vw,88px)}
+.folio .art{margin-top:28px}
+.folio .shapeName{width:100px;font-size:10px}
+.folio .gallery.carousel{height:calc(42vw + 150px)}
+.folio .carousel .project{width:87%;left:6.5%;padding:7px 7px 19px}
+.folio .carousel .blurb{font-size:14px}
+.folio .viewtools,.folio .decktools{gap:8px}
+.folio .viewtools button{padding:9px 13px}
+.folio .brushes{padding:12px 9px}
+.folio .sheet{margin:0 5px}
+.folio .brushes button{padding:9px}
+.folio .brushes .colors button{padding:0}
+}

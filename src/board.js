@@ -28,6 +28,7 @@ export function board(root,on){
     ctx.drawImage(layer,0,0)
   }
   function repaint(save=true){
+    if(!strokes.length)root.dispatchEvent(new Event("resetart"))
     ink.clearRect(0,0,w,h);strokes.forEach(stroke);paper()
     $('.hint').hidden=strokes.length>0
     $('.undo').disabled=!strokes.length;$('.redo').disabled=!redo.length
@@ -59,11 +60,25 @@ export function board(root,on){
     rot=.15;$('.depth').textContent='Back to drawing';$('.depth').setAttribute('aria-pressed',true)
     say('Drag to rotate your sketch.');show()
   })
+  on($('.launch'),'click',()=>{
+    if(!cloud)$('.depth').click()
+    if(!cloud)return
+    root.dispatchEvent(new CustomEvent('artwork',{detail:cloud}))
+    stop()
+  })
+  on($('.typein'),'keydown',e=>{
+    if(e.key!=='Enter'||!e.target.value.trim())return
+    const text=e.target.value.trim()
+    const size=Number($('.size').value)
+    ink.font='bold '+(36+size)+'px Arial'
+    strokes.push({type:'text',color,size,text,points:[[Math.max(22,(w-ink.measureText(text).width)/2),h/2]]})
+    redo=[];repaint();e.target.value=''
+  })
   function choose(v){
     if(cloud)stop()
     tool=v;panel.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool))
     $('.typein').hidden=tool!=='text'
-    if(tool==='text')$('.typein').focus()
+    if(tool==='text'){$('.typein').focus();say('Enter places text in the centre. Tap the board to choose a position.')}
   }
   panel.querySelectorAll('[data-tool]').forEach(b=>on(b,'click',()=>choose(b.dataset.tool)))
   panel.querySelectorAll('[data-ink]').forEach(b=>on(b,'click',()=>{
@@ -98,10 +113,15 @@ export function board(root,on){
     dialog.setAttribute('aria-label','Save your sketch')
     dialog.innerHTML='<button class="close" aria-label="Close image">×</button><img alt="Your exported sketch" style="display:block;width:100%;border-radius:12px;margin-bottom:16px"><a download="harsh-studio.png" class="pill" style="width:fit-content">Download PNG ↓</a><p style="margin-top:16px">You can also long-press or right-click the image to save it.</p>'
     const image=dialog.querySelector('img'),link=dialog.querySelector('a')
-    image.src=link.href=canvas.toDataURL('image/png')
+    image.src=canvas.toDataURL('image/png')
+    link.href=image.src
+    let file
+    canvas.toBlob(blob=>{
+      if(blob&&dialog.open){file=URL.createObjectURL(blob);link.href=file}
+    },'image/png')
     root.append(dialog)
     dialog.querySelector('button').onclick=()=>dialog.close()
-    dialog.onclose=()=>dialog.remove()
+    dialog.onclose=()=>{if(file)URL.revokeObjectURL(file);dialog.remove()}
     dialog.showModal()
   })
   const obs=new IntersectionObserver(([e])=>{if(!e.isIntersecting&&cloud)stop()});obs.observe(panel)

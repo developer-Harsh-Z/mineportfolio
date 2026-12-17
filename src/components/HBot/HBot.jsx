@@ -11,9 +11,9 @@ const SECTION_POSITIONS = {
 };
 
 const TOUR_SCRIPT = [
-  { section:'hero',lines:["I'm H-Bot. Drag the sculpture to rotate it or use the arrows to change its shape."],pauseMs:2400 },
+  { section:'hero',lines:["I'm H-Bot. Drag the planet or use the arrows to explore the sculptures."],pauseMs:2400 },
   { section:'projects',lines:["Pick a project to see how Harsh built it."],pauseMs:2300 },
-  { section:'studio',lines:["Your turn! Sketch, type, spin it in 3D and save a PNG."],pauseMs:2900 },
+  { section:'studio',lines:["Draw or type, then choose Launch into orbit to put your artwork on the homepage."],pauseMs:2900 },
   { section:'about',lines:["Harsh builds apps with Python and AI. Meet the person behind the projects."],pauseMs:2300 },
   { section:'leadership',lines:["Harsh founded VIVIDH, his university media club."],pauseMs:2300 },
   { section:'contact',lines:["Leave a text or voice message. Click me anytime for a chat."],pauseMs:2600 }

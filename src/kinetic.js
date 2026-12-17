@@ -75,7 +75,7 @@ export function kinetic(root,listen){
       gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
     }
   }
-  const names=['Knot','Bloom','Helix']
+  let active=false
   let mode=0,weights=[1,0,0],yaw=0,pitch=0,ry=0,rx=0,lastX,lastY,drag=false,frame,elapsed=0,last=0,visible=true
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let paused=reduced.matches
@@ -123,7 +123,7 @@ export function kinetic(root,listen){
   }
   function tick(now){
     frame=0
-    if(!visible||document.hidden)return
+    if(!active||!visible||document.hidden)return
     if(!paused&&!drag)elapsed+=Math.min(.045,(now-last)/1000)
     last=now;render(elapsed)
     if(!paused||Math.abs(ry-yaw)+Math.abs(rx-pitch)>.001||weights[mode]<.999)wake()
@@ -147,12 +147,12 @@ export function kinetic(root,listen){
   function sync(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Play motion':'Pause motion');root.classList.toggle('still',paused)}
   sync()
   listen(pause,'click',()=>{paused=!paused;sync();wake()})
-  root.querySelectorAll('[data-step]').forEach(el=>listen(el,'click',()=>{
-    mode=(mode+Number(el.dataset.step)+3)%3
-    root.querySelector('.shapeName').textContent='0'+(mode+1)+' / '+names[mode]
-    if(reduced.matches)weights=weights.map((_,i)=>Number(i===mode))
+  listen(root,'mesh',e=>{
+    active=e.detail>=1&&e.detail<=3
+    if(!active)return
+    mode=e.detail-1
+    if(paused||reduced.matches)weights=weights.map((_,i)=>Number(i===mode))
     wake()
-  }))
-  wake()
+  })
   return ()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect()}
 }

@@ -1,3 +1,4 @@
+import { cosmos } from './cosmos.js'
 import { kinetic } from './kinetic.js'
 import { board } from './board.js'
 const projects = [
@@ -42,9 +43,44 @@ export function initFolio(root){
   $('.timeline').innerHTML=jobs.map(([date,role,org])=>`<div class="job"><small>${date}</small><b>${role}</b><span>${org}</span></div>`).join('')
   const filters=['All','Apps','AI','Data']
   $('.filters').innerHTML=filters.map(v=>`<button>${v}</button>`).join('')
+  let cursor=0,carousel=true
+  const gallery=$('.gallery')
+  function arrange(direction=0){
+    const cards=Array.from(gallery.children),n=cards.length
+    cursor=(cursor+direction+n)%n
+    gallery.classList.toggle('carousel',carousel)
+    $('.decktools').hidden=!carousel
+    $('.count').textContent=String(cursor+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
+    $('.switchView').textContent=carousel?'Show grid':'3D carousel'
+    $('.switchView').setAttribute('aria-pressed',carousel)
+    cards.forEach((el,i)=>{
+      let d=(i-cursor+n)%n
+      if(d>n/2)d-=n
+      el.style.setProperty('--order',d)
+      el.style.setProperty('--depth',Math.abs(d))
+      el.style.zIndex=10-Math.abs(d)
+      el.classList.toggle('away',carousel&&Math.abs(d)>1)
+      el.tabIndex=carousel&&d!==0?-1:0
+      el.setAttribute('aria-hidden',String(carousel&&Math.abs(d)>1))
+    })
+    gallery.style.setProperty('--halo',projects[+cards[cursor].dataset.case][5]+'38')
+  }
+  on($('.switchView'),'click',()=>{carousel=!carousel;arrange()})
+  on($('.prevWork'),'click',()=>arrange(-1))
+  on($('.nextWork'),'click',()=>arrange(1))
+  on($('#projects'),'keydown',e=>{
+    if(!carousel||!['ArrowLeft','ArrowRight'].includes(e.key))return
+    arrange(e.key==='ArrowRight'?1:-1);gallery.children[cursor].focus({preventScroll:true})
+  })
+  let start,skip=false
+  on(gallery,'pointerdown',e=>{start=e.clientX;skip=false})
+  on(gallery,'pointerup',e=>{
+    if(carousel&&Math.abs(e.clientX-start)>40){arrange(e.clientX>start?-1:1);skip=true}
+  })
   function select(filter){
     $('.filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===filter))
     $('.gallery').innerHTML=projects.map(([title,type,,desc],i)=>filter==='All'||filter===type?`<button class="project" data-case="${i}">${poster(i)}<span class="caption">${title}<i>↗</i></span><span class="blurb">${desc}</span></button>`:'').join('')
+    cursor=0;arrange()
   }
   select('All')
   on($('.filters'),'click',e=>{if(e.target.matches('button'))select(e.target.textContent)})
@@ -52,6 +88,8 @@ export function initFolio(root){
   on($('.gallery'),'click',e=>{
     const btn=e.target.closest('[data-case]')
     if(!btn)return
+    if(skip&&e.detail){skip=false;return}
+    if(carousel&&btn!==gallery.children[cursor]){cursor=Array.from(gallery.children).indexOf(btn);arrange();return}
     const i=+btn.dataset.case
     const [title,,tech,,body,,,repo]=projects[i]
     $('.case').innerHTML=poster(i)+`<h3 id="case-title">${title}</h3><p><b>${tech}</b></p><p>${body}</p>`+(repo?`<a class="pill" href="https://github.com/developer-Harsh-Z/${repo}">View source ↗</a>`:'')
@@ -78,6 +116,7 @@ export function initFolio(root){
     try{localStorage.setItem('kinetic-mode',root.classList.contains('night')?'dark':'light')}catch{/* private mode */}
   })
   const stopScene=kinetic(root,on)
+  const stopSky=cosmos(root,on)
   const stopBoard=board(root,on)
   const reveal=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}
@@ -99,5 +138,5 @@ export function initFolio(root){
   })
   const anchor=document.getElementById(location.hash.slice(1))
   if(anchor)anchor.scrollIntoView({behavior:'instant'})
-  return ()=>{stopScene();stopBoard();reveal.disconnect();events.abort();clearTimeout(timer)}
+  return ()=>{stopScene();stopBoard();stopSky();reveal.disconnect();events.abort();clearTimeout(timer)}
 }
