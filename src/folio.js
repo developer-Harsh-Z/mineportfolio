@@ -28,7 +28,7 @@ const steps=[
   ['Process posts','Classify language','Measure F1']
 ]
 const tints=['#62ffce','#bba4ff','#71dfff','#ffc47a','#ff98c2','#7af1d2','#a1ceff','#ffa479','#d1ed85','#b99aff']
-const historyNotes=[
+export const historyNotes=[
   'I build Python and AI tools for field teams, help users set up their phones and trace production errors in Azure logs.',
   'I founded the university media club. I plan events, design campaign artwork and coordinate the students behind our campus coverage.',
   'My internship focused on data science.',
@@ -38,7 +38,7 @@ const historyNotes=[
   'I volunteer on local outreach projects through the National Service Scheme.',
   'I join coding workshops, competitions and peer problem-solving sessions.'
 ]
-const jobs = [
+export const jobs = [
   ['Aug 2026 – Present','IT Intern','Cosmos Pumps'],
   ['Jan 2024 – Present','Founder & President','VIVIDH · USET'],
   ['Nov – Dec 2024','Data Science Intern','1Stop'],

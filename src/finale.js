@@ -7,9 +7,7 @@ export function finale(root,on){
   <div class="valley"><div class="skyMark" aria-label="HVS">hvs<span>.</span></div>
   <canvas aria-hidden="true"></canvas><button type="button">✳ &nbsp; Light up the sky</button></div>
   <div class="credits"><span>© ${new Date().getFullYear()} Harsh Vardhan Singh</span><nav aria-label="Social profiles"><a href="https://github.com/developer-Harsh-Z">GitHub ↗</a><a href="https://www.linkedin.com/in/harshvardhansingh775/">LinkedIn ↗</a></nav></div>`
-  const contact=root.closest('.kineticPage')?.querySelector('#contact')
-  if(contact)contact.after(foot)
-  else root.after(foot)
+  root.after(foot)
   const canvas=foot.querySelector('canvas'),ctx=canvas.getContext('2d')
   const land=document.createElement('canvas'),g=land.getContext('2d')
   const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})

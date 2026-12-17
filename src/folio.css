@@ -165,22 +165,6 @@ body:has(.folio)::after{display:none}
 .folio .sheet canvas{height:55vw}.folio .headshot{width:100%;margin-top:24px}.folio .actions{gap:12px}
 .folio .tools .pill{padding:10px;gap:6px}.folio .status{font-size:10px}
 }
-.kineticPage{--surface:#1d1b2c;--accent:#b8a1ff;--bg:#09090e;--text-primary:#f8f7ff;--accent-warm:#dfd6ff;--text-muted:#bbb6cb;--border:#aea5cd4d;color:var(--text-primary);font:16px Arial,sans-serif;background:var(--bg)}
-.kineticPage :is(a,button,.mode-card,.capsule){cursor:pointer}
-.kineticPage #contact{padding:50px 6vw 145px}
-.kineticPage #contact .chapter-label{display:none}
-.kineticPage #contact :is(h2,h3){font-family:Arial,sans-serif;letter-spacing:-.045em}
-.kineticPage #contact .contact-heading{font-size:clamp(32px,4.4vw,72px)}
-.kineticPage #contact .mode-card{border-radius:26px;background:linear-gradient(140deg,#2b2540,#141322);color:white}
-.kineticPage #contact .mode-card:hover{box-shadow:0 14px 50px #8968ff26}
-.kineticPage #contact .scroll-reveal{transform:none;opacity:1}
-.kineticPage [class*="hbot-floor"]{display:none}
-.kineticPage [class*="hbot-container"]{bottom:17px!important;left:44px!important}
-.kineticPage [class*="hbot-bubble"]{left:0;transform:none!important;animation:none;max-width:min(350px,91vw);width:max-content}
-.kineticPage [class*="hbot-chat-container"]{max-width:100%;width:min(305px,78vw)}
-.kineticPage .player-wrapper{right:16px;bottom:18px}
-.kineticPage .folio .end{padding-bottom:0}
-.kineticPage .folio #reach{padding-bottom:48px}
 .folio .desk{max-width:1050px;margin:auto}
 .folio .instruction{margin-bottom:34px}
 .folio .sceneBar{z-index:2}
@@ -198,10 +182,10 @@ body:has(.folio)::after{display:none}
 .folio h1 em{font-family:Georgia,serif;font-size:1em;letter-spacing:-.075em}
 .folio .cover{padding:4vw 0 6vw;min-height:min(79svh,64vw)}
 .folio .art{isolation:isolate}
-.folio .art #horizon,.folio .art #dust{position:absolute;width:139%;height:139%;top:-22%;left:-19.5%;touch-action:pan-y;pointer-events:none}
+.folio .art #planet,.folio .art #dust{position:absolute;width:139%;height:139%;top:-22%;left:-19.5%;touch-action:pan-y;pointer-events:none}
 .folio .art #dust{cursor:grab;pointer-events:auto}
 .folio .art #dust:active{cursor:grabbing}
-.folio .art #sculpt,.folio .art:not([data-mode="0"]) #horizon,.folio .art:not([data-mode="0"]):not([data-mode="4"]) #dust{visibility:hidden}
+.folio .art #sculpt,.folio .art:not([data-mode="0"]) #planet,.folio .art:not([data-mode="0"]):not([data-mode="4"]) #dust{visibility:hidden}
 .folio .art:is([data-mode="1"],[data-mode="2"],[data-mode="3"]) #sculpt{visibility:visible}
 .folio .art[data-mode="4"] #dust{width:112%;height:112%;left:-6%;top:-9%}
 .folio .backStudio{position:absolute;top:4%;left:8%;z-index:3;border:1px solid var(--line);padding:10px 15px;border-radius:30px}
@@ -228,7 +212,7 @@ body:has(.folio)::after{display:none}
 @media(max-width:1100px){.folio .gallery.carousel{height:calc(26vw + 155px)}}
 @media(max-width:760px){
 .folio .cover{padding:40px 0 65px}
-.folio .art #dust,.folio .art #horizon{width:122%;height:122%;top:-11%;left:-11%}
+.folio .art #dust,.folio .art #planet{width:122%;height:122%;top:-11%;left:-11%}
 .folio #sky{height:940px}
 .folio h1{font-size:min(14.4vw,88px)}
 .folio .art{margin-top:28px}
@@ -313,9 +297,6 @@ body:has(.folio)::after{display:none}
 @media(max-width:860px){#horizon .skyMark{top:calc(29% - min(19vw,140px));font-size:min(48vw,310px)}}
 
 /* Signal — shared surface and interaction styles */
-.kineticPage,.exp-page,.exp-overlay{--bg:#070c0c;--surface:#102321;--text-primary:#effbf7;--text-muted:#a8beb9;--text-dim:#99b2ad;--muted:#a5b7b2;--border:#b4ebdb33;--accent:#62ffcd;--accent-warm:#ffaf83;--glow-color:#51eac454;background:var(--bg);color:var(--text-primary);font-family:Arial,Helvetica,sans-serif}
-.kineticPage:has(.folio:not(.night)){--bg:#f2f4fa;--surface:#fff;--text-primary:#0a1516;--text-muted:#385149;--text-dim:#46625c;--muted:#405550;--border:#10272236;--accent:#096f5c}
-.kineticPage .folio{--line:color-mix(in srgb,var(--ink) 17%,transparent)}
 .folio .reading{position:fixed;inset:0 0 auto;height:2px;z-index:51;transform-origin:left;background:var(--accent);pointer-events:none}
 .folio .jump{position:fixed;bottom:101px;right:18px;z-index:40;width:42px;height:42px;border-radius:50%;text-align:center;background:var(--paper);border:1px solid var(--line);font:22px/40px Arial;box-shadow:0 3px 14px #0002}
 .folio .jump:hover{background:var(--accent);color:var(--paper)}
@@ -332,7 +313,7 @@ body:has(.folio)::after{display:none}
 .folio .poster{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--fg) 18%,transparent),transparent 68%),radial-gradient(#b0ffee26 .7px,transparent 1px) 0 0/14px 14px,var(--bg);border:1px solid color-mix(in srgb,var(--fg) 21%,transparent)}
 .folio .poster:after{content:'+';position:absolute;right:5%;bottom:7%;font:18px monospace}
 .folio .category{color:var(--fg);padding:5px 8px;background:#071817d9;border-radius:4px;left:3%;top:6%}
-.folio .artwork{transform-origin:center;transform:scale(.87);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--fg) 18%,transparent))}
+.folio .artwork{transform-origin:0 0;transform:scale(.87);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--fg) 18%,transparent))}
 .folio .in .project:is(:hover,:focus-visible) .artwork,.folio .case .artwork{animation:floatWork 4s ease-in-out infinite alternate}
 @keyframes floatWork{from{transform:scale(.85) translateY(-7px)}to{transform:scale(.91) translateY(7px)}}
 .folio .project:focus-visible{outline-offset:3px;border-radius:18px}
@@ -364,26 +345,6 @@ html:has(.folio dialog[open]){overflow:hidden}
 .folio #reach{background:radial-gradient(ellipse 42% 65% at 95% 50%,color-mix(in srgb,var(--accent) 8%,transparent),transparent);border-bottom:none}
 .folio .mail a{overflow-wrap:anywhere}
 .folio .end{margin-top:38px}
-.kineticPage #contact{font-family:Arial,sans-serif;background:var(--bg);color:var(--text-primary);padding:38px max(7vw,(100vw - 1320px)/2) 100px;border:none}
-.kineticPage #contact .mode-picker{text-align:left;align-items:flex-start}
-.kineticPage #contact .contact-heading{font-size:clamp(25px,3vw,46px);margin:0 0 26px}
-.kineticPage #contact .mode-cards{width:100%;max-width:none}
-.kineticPage #contact .mode-card{flex:1;width:auto;max-width:none;background:radial-gradient(ellipse at top right,#58ffc727,transparent 73%),var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--text-primary)}
-.kineticPage #contact .mode-card:is(:hover,:focus-visible){box-shadow:0 14px 48px #38edb513;border-color:var(--accent)}
-.kineticPage #contact :is(.intent-pill.selected,.run-send-btn,.seal-send-btn){background:var(--accent);color:var(--bg)}
-.kineticPage #contact .contact-socials{display:none}
-.kineticPage #contact .contact-input{color:var(--text-primary);cursor:text;font-family:Arial,sans-serif}
-.kineticPage #contact .contact-input::placeholder{color:var(--text-muted)}
-.kineticPage [class*="hbot-chat-container"],.kineticPage .capsule{background:var(--surface);border:1px solid var(--border);box-shadow:0 10px 45px #0003}
-.kineticPage [class*="chat-input"]{cursor:text;color:var(--text-primary)}
-.kineticPage [class*="send-btn"]:not(.run-send-btn),.kineticPage [class*="btn-yes"]{color:var(--bg);background:var(--accent)}
-.kineticPage .capsule.expanded{max-width:min(90vw,430px)}
-:is(.exp-overlay,.exp-page){--folder-tab-bg:#102822;--folder-border:#89ffe04a;--folder-text:#ecfff9}
-.exp-page #navbar,.exp-overlay .folder-card{background:#081512;color:#effff9}
-.exp-page .exp-hero{background:radial-gradient(ellipse at 50% 60%,#11584577,transparent 68%)}
-.exp-page .section-heading{font-family:Arial,sans-serif;letter-spacing:-.07em}
-.exp-page .section-heading .highlight{color:var(--accent)}
-.exp-overlay .folder-card :is(.fc-company,.fc-bullet,.fc-cursor){color:#67ffd0}
 @media(max-width:760px){
 .folio .workbar .viewtools{width:100%}
 .folio .workbar{gap:12px;margin-bottom:20px}
@@ -398,14 +359,4 @@ html:has(.folio dialog[open]){overflow:hidden}
 .folio dialog{padding:15px}
 .folio .close{top:20px;right:20px}
 .folio .jump{right:8px;bottom:90px}
-.kineticPage #contact{padding:20px 5vw 85px}
-.kineticPage #contact .mode-card{width:100%;flex:auto}
-.kineticPage #contact .mode-cards{flex-direction:column}
 }
-.kineticPage #contact .send-error a{color:var(--accent);text-decoration:underline}
-.kineticPage #contact [role="alert"]{margin:12px 0;color:var(--text-primary)}
-.kineticPage #contact :is(.run-send-btn,.seal-send-btn):hover{filter:brightness(.88)}
-.kineticPage #contact .validation-msg.invalid{color:#e76355}
-.kineticPage #contact .validation-msg.valid{color:var(--accent)}
-.kineticPage #contact .contact-input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-@media(prefers-reduced-motion:reduce){html:has(.folio),body:has(.folio){scroll-behavior:auto}.kineticPage #contact *{animation:none!important}}

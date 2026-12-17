@@ -1,16 +1,73 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/experience",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co https://api.emailjs.com https://api.groq.com https://www.googleapis.com https://ipapi.co; frame-src 'self' https://www.youtube.com;" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://vercel.live https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co https://api.emailjs.com https://api.groq.com https://www.googleapis.com; media-src 'self' blob:; frame-src 'self' https://www.youtube.com;"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/classic",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "destination": "/#projects",
+      "permanent": false
+    },
+    {
+      "source": "/studio",
+      "destination": "/#studio",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "destination": "/#about",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/#reach",
+      "permanent": false
+    },
+    {
+      "source": "/work",
+      "destination": "/#projects",
+      "permanent": false
+    },
+    {
+      "source": "/skills",
+      "destination": "/#skills",
+      "permanent": false
+    },
+    {
+      "source": "/leadership",
+      "destination": "/#leadership",
+      "permanent": false
     }
   ]
 }

@@ -1,7 +1,7 @@
 // A tilted accretion disk and a warped photon ring. Texture coordinates move
 // at different angular velocities so that the inner edge travels faster.
 export function cosmos(root,on){
-  const $=q=>root.querySelector(q), art=$('.art'),c=$('#horizon'),dust=$('#dust'),sky=$('#sky')
+  const $=q=>root.querySelector(q), art=$('.art'),c=$('#planet'),dust=$('#dust'),sky=$('#sky')
   const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:false})
   let draw,release=()=>{}
   if(gl){
@@ -164,7 +164,7 @@ export function cosmos(root,on){
   }
   function tick(now){
     frame=0
-    if(!show||document.hidden)return
+    if(!show||document.hidden||art.hidden||!dust.width)return
     if(!still())time+=Math.min(.045,(now-last)/1000)
     last=now
     rot+=(target+px*.16-rot)*.09;tilt+=((.15+py*.075)-tilt)*.1
@@ -185,7 +185,7 @@ export function cosmos(root,on){
     art.dataset.mode=String(mode)
     root.dispatchEvent(new CustomEvent('mesh',{detail:mode}))
     $('.shapeName').textContent='0'+(mode+1)+' / '+names[mode]
-    if(!still())art.animate([{opacity:.32,transform:'scale(.88) rotate(-7deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:690,easing:'cubic-bezier(.15,.8,.25,1)'})
+    if(!still())(mode===0?c:mode===4?dust:$('#sculpt')).animate([{opacity:.32,transform:'scale(.88) rotate(-7deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:690,easing:'cubic-bezier(.15,.8,.25,1)'})
     wake()
   }
   root.querySelectorAll('[data-step]').forEach(b=>on(b,'click',()=>{
@@ -223,7 +223,7 @@ export function cosmos(root,on){
   on(window,'scroll',()=>{
     if(still())return
     const s=Math.min(1,scrollY/innerHeight)
-    art.style.translate='0 '+s*55+'px';art.style.scale=String(1+s*.14)
+    // Keep the sculpture and controls anchored as the sky moves.
     sky.style.translate='0 '+s*110+'px'
   })
   change(0)
