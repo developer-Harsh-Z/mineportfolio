@@ -36,15 +36,26 @@ export function utilities(root,env,home){
     if(!text||input.disabled)return
     line(text,true);input.value='';input.disabled=true
     const row=line('Thinking…')
-    let answer=guideReply(text)
+    let answer=guideReply(text),source='Local guide'
     if(env){
       try{
         const response=await fetch('/api/hbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,history:history.slice(-4)}),signal:AbortSignal.timeout(12000)})
-        if(response.ok)answer=(await response.json()).answer||answer
+        if(response.ok){
+          const result=await response.json()
+          if(typeof result.answer==='string'&&result.answer.trim()){
+            answer=result.answer.trim()
+            source='Live AI'
+          }
+        }
       }catch{/* local guide is always available */}
     }
     history.push({role:'user',content:text},{role:'bot',content:answer})
-    input.disabled=false;row.textContent=answer;$('.messages').scrollTop=$('.messages').scrollHeight
+    input.disabled=false
+    const label=document.createElement('small')
+    label.textContent=source
+    label.style.cssText='display:block;color:var(--accent);font:11px monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px'
+    row.replaceChildren(label,document.createTextNode(answer))
+    $('.messages').scrollTop=$('.messages').scrollHeight
   }
   $('form').onsubmit=e=>{e.preventDefault();ask(input.value.trim())}
   tray.querySelectorAll('#guide .quick button:not(.tour)').forEach(b=>b.onclick=()=>ask(b.textContent))
@@ -169,6 +180,7 @@ export function contact(root,env){
       if(Speech&&$('.transcribe')?.checked){
         try{recognition=new Speech();recognition.continuous=true;recognition.lang='en-IN'
           recognition.onresult=e=>{f.transcript.value=Array.from(e.results,r=>r[0].transcript).join(' ').slice(0,2000);pulse()}
+          recognition.onerror=()=>{status.textContent='Transcription unavailable. You can add a note manually.'}
           recognition.start()
         }catch{}
       }
