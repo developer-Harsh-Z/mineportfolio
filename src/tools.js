@@ -40,14 +40,17 @@ export function utilities(root,env,home){
     if(env){
       try{
         const response=await fetch('/api/hbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,history:history.slice(-4)}),signal:AbortSignal.timeout(12000)})
-        if(response.ok){
+        if(!response.ok){
+          const reason=(await response.json().catch(()=>null))?.reason
+          source='Local guide · '+({offline:'AI offline',busy:'AI busy',unavailable:'AI service unavailable',timeout:'AI timed out'}[reason]||'AI request failed')
+        }else{
           const result=await response.json()
           if(typeof result.answer==='string'&&result.answer.trim()){
             answer=result.answer.trim()
             source='Live AI'
           }
         }
-      }catch{/* local guide is always available */}
+      }catch{source='Local guide · Connection issue'}
     }
     history.push({role:'user',content:text},{role:'bot',content:answer})
     input.disabled=false

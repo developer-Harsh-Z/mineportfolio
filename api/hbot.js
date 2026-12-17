@@ -11,7 +11,7 @@ const limits=new Map()
 export default async function handler(req,res) {
   if(req.method!=='POST')return res.status(405).end()
   const key=process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY
-  if(!key)return res.status(503).end()
+  if(!key)return res.status(503).json({reason:'offline'})
   if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).end()
   const {history,question}=req.body||{}
   if(typeof question!=='string'||!question.trim()||question.length>600||!Array.isArray(history))return res.status(400).end()
@@ -21,7 +21,7 @@ export default async function handler(req,res) {
   const rate=limits.get(ip)
   const used=rate?.minute===minute?rate.used+1:1
   limits.set(ip,{minute,used})
-  if(used>10)return res.status(429).end()
+  if(used>10)return res.status(429).json({reason:'busy'})
   const messages=history.slice(-4).filter(m=>typeof m?.content==='string').map(m=>({role:m.role==='bot'?'assistant':'user',content:m.content.slice(0,600)}))
   try {
     const reply=await fetch('https://api.groq.com/openai/v1/chat/completions',{
@@ -29,8 +29,8 @@ export default async function handler(req,res) {
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({model:process.env.GROQ_MODEL||'llama-3.1-8b-instant',max_tokens:130,messages:[{role:'system',content:system},...messages,{role:'user',content:question}]})
     })
-    if(!reply.ok)return res.status(502).end()
+    if(!reply.ok)return res.status(502).json({reason:reply.status===429?'busy':'unavailable'})
     const result=await reply.json()
     return res.status(200).json({answer:result.choices?.[0]?.message?.content})
-  } catch {return res.status(502).end()}
+  } catch (err){return res.status(502).json({reason:err.name==='TimeoutError'?'timeout':'unavailable'})}
 }
