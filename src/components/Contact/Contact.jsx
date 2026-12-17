@@ -698,7 +698,7 @@ export default function Contact() {
       )}
 
       <div className="social-links contact-socials scroll-reveal">
-        <a href="https://github.com/harshvardhansingh" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="https://github.com/developer-Harsh-Z" target="_blank" rel="noreferrer">GitHub ↗</a>
         <a href="https://linkedin.com/in/harshvardhansingh775" target="_blank" rel="noreferrer">LinkedIn ↗</a>
         <a href="./Harsh_Resume.pdf" target="_blank" rel="noreferrer">Resume ↗</a>
       </div>

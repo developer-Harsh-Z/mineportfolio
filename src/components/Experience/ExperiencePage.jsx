@@ -7,13 +7,13 @@ import './ExperiencePage.css';
 const experiences = [
   {
     role: "IT Intern",
-    company: "Cosmospumps",
-    org: "Cosmospumps Pvt. Ltd.",
-    date: "Aug 2024 – Present",
+    company: "Cosmos Pumps",
+    org: "Cosmos Pumps Pvt. Ltd.",
+    date: "Aug 2026 – Present",
     desc: [
-      "Executing IT operations and infrastructure tasks at a global industrial pump manufacturer.",
-      "Supporting internal systems and ensuring high availability across departments.",
-      "Implementing system optimizations to streamline operations.",
+      "Built AI-assisted applications for field teams using Python, Azure and Salesforce.",
+      "Supported mobile users and investigated production errors in Azure logs.",
+      "Tested onboarding workflows and documented defects for the engineering team.",
     ],
   },
   {

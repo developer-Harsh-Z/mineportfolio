@@ -6,6 +6,9 @@ import HBot from './components/HBot/HBot';
 import { Link } from 'react-router-dom';
 
 function App() {
+  useEffect(() => {
+    if (window.location.hash === '#contact') document.getElementById('contact')?.scrollIntoView({behavior:'instant'})
+  }, [])
   const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [loaderSplit] = useState(false);
   const [loaderHidden] = useState(true);
