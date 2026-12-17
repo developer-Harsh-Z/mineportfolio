@@ -23,14 +23,22 @@ export default async function handler(req,res) {
   limits.set(ip,{minute,used})
   if(used>10)return res.status(429).json({reason:'busy'})
   const messages=history.slice(-4).filter(m=>typeof m?.content==='string').map(m=>({role:m.role==='bot'?'assistant':'user',content:m.content.slice(0,600)}))
+  const model=process.env.GROQ_MODEL?.trim()||'openai/gpt-oss-20b'
+  const options=model.startsWith('openai/gpt-oss-')?{reasoning_effort:'low',include_reasoning:false}:{}
   try {
     const reply=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',signal:AbortSignal.timeout(10000),
-      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({model:process.env.GROQ_MODEL||'llama-3.1-8b-instant',max_tokens:130,messages:[{role:'system',content:system},...messages,{role:'user',content:question}]})
+      headers:{Authorization:'Bearer '+key.trim(),'Content-Type':'application/json'},
+      body:JSON.stringify({model,...options,max_completion_tokens:512,messages:[{role:'system',content:system},...messages,{role:'user',content:question}]})
     })
-    if(!reply.ok)return res.status(502).json({reason:reply.status===429?'busy':'unavailable'})
+    if(!reply.ok){
+      const problem=await reply.json().catch(()=>null)
+      console.warn('HBot provider status',reply.status, String(problem?.error?.code||'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,45))
+      return res.status(502).json({reason:reply.status===429?'busy':'unavailable'})
+    }
     const result=await reply.json()
-    return res.status(200).json({answer:result.choices?.[0]?.message?.content})
+    const answer=result.choices?.[0]?.message?.content?.trim()
+    if(!answer)return res.status(502).json({reason:'unavailable'})
+    return res.status(200).json({answer})
   } catch (err){return res.status(502).json({reason:err.name==='TimeoutError'?'timeout':'unavailable'})}
 }
