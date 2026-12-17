@@ -291,3 +291,23 @@ body:has(.folio)::after{display:none}
 .folio .art .sceneBar{bottom:0}.folio .tools .pill{padding:10px 12px}.folio .status{font-size:10px}
 .folio .intro{width:100%}.folio .actions{gap:18px}
 }
+
+#horizon{display:block;position:relative;isolation:isolate;overflow:hidden;background:#040f10;color:#ecfff9;font:15px Arial,sans-serif;padding:0 0 96px;margin:0;width:100%;text-align:left}
+#horizon *{box-sizing:border-box;margin:0}
+#horizon :is(.lastNav,.credits){position:relative;z-index:1;width:min(86vw,1320px);margin:auto;border-top:1px solid #a9ffde3b;display:flex;align-items:center;justify-content:space-between;padding:24px 0;gap:16px;flex-wrap:wrap}
+#horizon .lastNav span{font:12px monospace;text-transform:uppercase;letter-spacing:.08em}
+#horizon i{display:inline-block;width:8px;height:8px;background:#66ffce;box-shadow:0 0 12px #54f8be;border-radius:50%;margin-right:9px}
+#horizon a{color:inherit;text-decoration:none;font:15px Arial,sans-serif;cursor:pointer}
+#horizon a:hover{color:#67ffcd}
+#horizon nav{display:flex;position:static;gap:24px;background:none;transform:none;width:auto}
+#horizon .credits{color:#aad0c7;font-size:14px}
+#horizon .valley{height:clamp(424px,48vw,800px);position:relative;background:radial-gradient(ellipse 63% 64% at 50% 65%,#57f7cb,#0b635b 43%,#07312f 65%,#040f10)}
+#horizon .skyMark{position:absolute;inset:0 0 auto;text-align:center;color:#e3fff6;font:900 min(36vw,580px)/1 Arial,sans-serif;letter-spacing:-.1em;padding-right:.1em;pointer-events:none}
+#horizon .skyMark span{color:#64ffcb}
+#horizon canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#horizon button{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);background:#62ffce;color:#031b15;padding:16px 23px;border:none;border-radius:40px;white-space:nowrap;cursor:pointer;font:600 15px Arial,sans-serif;transition:box-shadow .2s}
+#horizon button:hover{box-shadow:0 0 34px #56ffcb70}
+@media(max-width:860px){#horizon .skyMark{top:calc(30% - 14vw);font-size:48vw}#horizon :is(.lastNav,.credits){width:91%}#horizon .lastNav span{font-size:10px}}
+#horizon{text-transform:none;letter-spacing:normal}
+#horizon .skyMark{text-transform:lowercase;top:-6%;font-size:min(34vw,560px);letter-spacing:-.085em}
+@media(max-width:860px){#horizon .skyMark{top:calc(29% - min(19vw,140px));font-size:min(48vw,310px)}}
