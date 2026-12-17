@@ -1,3 +1,4 @@
+import { opening } from './opening.js'
 import { cosmos } from './cosmos.js'
 import { kinetic } from './kinetic.js'
 import { board } from './board.js'
@@ -116,6 +117,7 @@ export function initFolio(root){
     try{localStorage.setItem('kinetic-mode',root.classList.contains('night')?'dark':'light')}catch{/* private mode */}
   })
   const stopScene=kinetic(root,on)
+  const stopIntro=opening(root,on)
   const stopSky=cosmos(root,on)
   const stopBoard=board(root,on)
   const reveal=new IntersectionObserver(entries=>{
@@ -138,5 +140,5 @@ export function initFolio(root){
   })
   const anchor=document.getElementById(location.hash.slice(1))
   if(anchor)anchor.scrollIntoView({behavior:'instant'})
-  return ()=>{stopScene();stopBoard();stopSky();reveal.disconnect();events.abort();clearTimeout(timer)}
+  return ()=>{stopIntro();stopScene();stopBoard();stopSky();reveal.disconnect();events.abort();clearTimeout(timer)}
 }

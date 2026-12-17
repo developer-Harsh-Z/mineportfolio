@@ -7,12 +7,18 @@
 <main>
 <section class="cover">
 <div class="intro">
-<div class="status"><b></b> Available for work</div>
+<div class="status"><b></b> Available for opportunities</div>
 <h1>Harsh<br>Vardhan<br><em>Singh</em><span>.</span></h1>
-<p>Python developer &amp; AI builder in India.<br>I build apps for field teams and tools for students.</p>
-<div class="actions"><a class="pill orange" href="#projects">Explore work <i>↓</i></a><a href="#studio" class="under create">✎ &nbsp; Open studio</a></div>
+<p>I build Python apps and AI tools for field teams <br>and students. Based in India.</p>
+<div class="actions"><a class="pill orange" href="#projects">View projects <i>↓</i></a><a href="#studio" class="under create">Open studio &nbsp; ↗</a></div>
 </div>
-<div class="art">
+<div class="instrument">
+<canvas id="signal" aria-label="Interactive particle portrait, wave field or typography"></canvas>
+<div class="ticks" aria-hidden="true"></div>
+<div class="wordBox" hidden><label for="word">Your text</label><input id="word" value="HVS" maxlength="14" autocomplete="off" spellcheck="false"></div>
+<div class="sceneLegend"><span class="sample"></span><span class="hintMove">Move to scatter</span></div>
+</div>
+<div class="art" hidden>
 <canvas id="horizon" aria-hidden="true"></canvas>
 <canvas id="dust" tabindex="0" aria-label="Interactive space scene. Drag or use arrow keys to rotate."></canvas>
 <a class="backStudio" href="#studio" hidden>Edit my drawing ↙</a>
@@ -20,6 +26,12 @@
 <div class="sceneBar"><span class="drag">✥ &nbsp; Drag to rotate</span><div><button data-step="-1" aria-label="Previous sculpture">←</button><b class="shapeName" aria-live="polite">01 / Eclipse</b><button data-step="1" aria-label="Next sculpture">→</button></div></div>
 </div>
 </section>
+<div class="sceneMenu" role="group" aria-label="Choose an opening">
+<button data-scene="0"><small>01</small> Portrait</button>
+<button data-scene="1"><small>02</small> Waves</button>
+<button data-scene="2"><small>03</small> Orbit</button>
+<button data-scene="3"><small>04</small> Type</button>
+</div>
 <div class="band" id="skills"><div></div></div>
 <section class="block" id="projects">
 <div class="eyebrow">01 / Portfolio</div><h2>Selected work<span>.</span></h2>

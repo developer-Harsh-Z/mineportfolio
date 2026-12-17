@@ -243,3 +243,51 @@ body:has(.folio)::after{display:none}
 .folio .brushes button{padding:9px}
 .folio .brushes .colors button{padding:0}
 }
+.folio{--max:min(85vw,1410px);--accent:#04735f}
+.folio.night{--paper:#070c0c;--ink:#f1f7f4;--accent:#56ffca;--muted:#a4b6b0;--line:#b4ebdb2b}
+.folio.night[data-opening="1"]{--accent:#ffac64}
+.folio.night[data-opening="2"]{--paper:#050610;--accent:#a6c6ff}
+.folio.night[data-opening="3"]{--accent:#ff98cd}
+.folio :is(.instrument,.art,.wordBox,.sample)[hidden]{display:none}
+.folio:not([data-opening="2"]) #sky{visibility:hidden}
+.folio:not([data-opening="2"]) .cover:before{background:none}
+.folio .cover{min-height:0;padding:0;grid-template-columns:45% 55%;height:clamp(555px,calc(100svh - 235px),850px)}
+.folio .intro{z-index:2}
+.folio .intro p{font-size:clamp(16px,1.33vw,22px)}
+.folio .status b{background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.folio .status{font:11px monospace;letter-spacing:.13em}
+.folio h1{font-size:clamp(83px,min(9vw,14vh),150px);font-weight:600;line-height:.89;letter-spacing:-.079em;margin:.26em 0}
+.folio h1 em{font:inherit;letter-spacing:inherit;color:inherit}
+.folio .pill.orange{color:var(--paper);background:var(--accent);border:0;box-shadow:none}
+.folio .pill:hover{box-shadow:none;transform:translateY(-3px)}
+.folio .instrument{position:relative;isolation:isolate;justify-self:end;aspect-ratio:1;width:min(52vw,calc(100svh - 227px),840px);min-width:min(51vw,550px)}
+.folio .instrument:before{content:'';position:absolute;inset:1%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 10%,transparent),transparent);z-index:-1}
+.folio #signal{width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 10%,#000 87%,transparent)}
+.folio .ticks{position:absolute;inset:10% 0 9%;pointer-events:none;background:linear-gradient(var(--accent),var(--accent)) left top/15px 1px,linear-gradient(var(--accent),var(--accent)) left top/1px 15px,linear-gradient(var(--accent),var(--accent)) right top/15px 1px,linear-gradient(var(--accent),var(--accent)) right top/1px 15px,linear-gradient(var(--accent),var(--accent)) left bottom/15px 1px,linear-gradient(var(--accent),var(--accent)) left bottom/1px 15px,linear-gradient(var(--accent),var(--accent)) right bottom/15px 1px,linear-gradient(var(--accent),var(--accent)) right bottom/1px 15px;background-repeat:no-repeat;opacity:.6}
+.folio .sceneLegend{position:absolute;inset:auto 0 4% 0;display:flex;align-items:center;color:var(--muted);font:11px monospace;text-transform:uppercase;letter-spacing:.11em;pointer-events:none}
+.folio .hintMove{margin-left:auto}
+.folio .wordBox{display:flex;gap:16px;border-radius:30px;align-items:center;position:absolute;bottom:17%;left:50%;transform:translateX(-50%);padding:7px 10px 7px 18px;border:1px solid var(--line);background:var(--paper);white-space:nowrap;font-size:14px}
+.folio #word{width:150px;border:none;padding:10px 14px;color:var(--ink);background:var(--line);font:16px monospace;border-radius:30px}
+.folio .sceneMenu{display:grid;grid-template-columns:repeat(4,1fr);width:min(76vw,1050px);margin:10px auto 50px;position:relative;z-index:2}
+.folio .sceneMenu button{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;color:var(--muted);position:relative;padding:22px 0;border-top:1px solid var(--line)}
+.folio .sceneMenu button small{font:11px monospace}
+.folio .sceneMenu button:is(:hover,[aria-pressed=true]){color:var(--ink)}
+.folio .sceneMenu button[aria-pressed=true] small{color:var(--accent)}
+.folio .sceneMenu button:before{content:'';position:absolute;top:-1px;left:0;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transition:transform .55s}
+.folio .sceneMenu button[aria-pressed=true]:before{transform:scaleX(1)}
+.folio .art{width:min(49vw,68svh);min-width:min(45vw,485px);justify-self:center}
+.folio .art .sceneBar{bottom:1%}
+.folio .tools .pill{padding:12px 20px}
+.folio .mark{letter-spacing:-.08em}
+@media(max-width:1000px){.folio h1{font-size:9.7vw}.folio .actions{gap:12px}.folio .intro p br{display:none}.folio .intro p{max-width:330px}.folio .sceneMenu{width:82vw}}
+@media(max-width:760px){
+.folio{--max:89vw}.folio .cover{height:auto;display:flex;flex-direction:column;align-items:start;padding-top:30px}
+.folio .intro p{font-size:15px;width:100%;max-width:385px}
+.folio h1{font-size:min(14.2vw,85px);line-height:.94;margin:.29em 0}
+.folio h1 br:nth-of-type(2){display:none}.folio h1 em{margin-left:.18em}
+.folio .instrument,.folio .art{width:min(89vw,490px);align-self:center;min-width:0;margin:8px auto 0}
+.folio .sceneLegend{font-size:9px}.folio .sceneMenu{width:90vw;margin:8px auto 68px}
+.folio .sceneMenu button{font-size:14px;gap:5px;flex-direction:column;padding:12px 0}
+.folio .art .sceneBar{bottom:0}.folio .tools .pill{padding:10px 12px}.folio .status{font-size:10px}
+.folio .intro{width:100%}.folio .actions{gap:18px}
+}
