@@ -114,7 +114,7 @@ export function utilities(root,env,home){
 export function contact(root,env){
   const panel=document.createElement('section')
   panel.id='contact'
-  const online=!!(env?.VITE_SUPABASE_URL&&env?.VITE_SUPABASE_ANON_KEY)
+  const online=!!env?.contactEnabled
   panel.innerHTML=`<div class="filters"><button aria-pressed="true">Write a message</button><button aria-pressed="false">Voice note</button></div>
   <form class="compose"><div class="fields">
   <label>Your name<input name="sender" autocomplete="name" required maxlength="90"></label>
@@ -122,14 +122,55 @@ export function contact(root,env){
   <label>Topic<select name="intent"><option>Collaboration</option><option>Job offer</option><option>Freelance</option><option>Just saying hi</option></select></label>
   <label>Message<textarea name="message" maxlength="2000" rows="5" required placeholder="What are you working on?"></textarea></label>
   <div class="recording" hidden><button type="button" class="record">● Start recording</button><span role="status">Up to 60 seconds</span>
-  <audio controls hidden></audio><a hidden>Save recording ↓</a>
+  <label>Or upload a WebM recording (up to 3 MB)<input class="upload" type="file" accept=".webm,audio/webm"></label>
+  <audio controls hidden></audio><button hidden class="transcribe record" type="button">Transcribe with AI</button><small>Transcribe sends your recording to Groq for speech recognition. Review the text before sending your message.</small><a hidden>Save recording ↓</a>
   <label>Transcript or note<textarea name="transcript" rows="3" maxlength="2000" placeholder="Add a note or edit the transcript"></textarea></label></div>
   <button class="pill orange submit"></button><p class="feedback" role="status"></p></div>
   <aside><div class="eyebrow">Live preview</div><h3>Message pulse<span>.</span></h3><div class="bars" aria-hidden="true"></div><p class="counter"></p><p class="keywords"></p><p class="delivery"></p></aside></form>`
   root.querySelector('.mail').after(panel)
   const $=s=>panel.querySelector(s),form=$('form'),f=form.elements,voiceBox=$('.recording'),player=$('audio'),save=$('.recording a'),status=$('.recording span'),record=$('.record'),send=$('.submit')
   const modes=panel.querySelectorAll('.filters button')
-  let voice=false,stream,recorder,recognition,timer,ticker,clip,busy=false
+  let voice=false,stream,recorder,timer,ticker,clip,busy=false
+  const transcribe=$('.transcribe'),upload=$('.upload')
+  function encode(blob){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onload=()=>resolve(reader.result.split(',')[1])
+      reader.onerror=reject
+      reader.readAsDataURL(blob)
+    })
+  }
+  function review(blob){
+    if(!blob?.size||blob.size>3000000){status.textContent='Choose a recording under 3 MB.';return}
+    if(player.src)URL.revokeObjectURL(player.src)
+    clip=blob
+    player.src=save.href=URL.createObjectURL(clip)
+    save.download='voice-note.'+(clip.type.includes('mp4')?'m4a':clip.type.includes('ogg')?'ogg':'webm')
+    player.hidden=save.hidden=transcribe.hidden=false
+    record.textContent='Record again'
+    f.transcript.value='';pulse()
+    status.textContent='Ready to review'
+  }
+  upload.onchange=()=>{
+    const file=upload.files[0]
+    if(file&&/\.webm$/i.test(file.name))review(file)
+    else status.textContent='Please choose a WebM audio file.'
+    upload.value=''
+  }
+  transcribe.onclick=async()=>{
+    if(!clip||busy)return
+    busy=record.disabled=transcribe.disabled=upload.disabled=send.disabled=f.transcript.readOnly=true
+    status.textContent='Transcribing…'
+    try{
+      const reply=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'transcribe',base64Audio:await encode(clip)}),signal:AbortSignal.timeout(30000)})
+      const result=await reply.json()
+      if(!reply.ok||!result.text)throw Error()
+      f.transcript.value=(f.transcript.value.trim()+' '+result.text).trim().slice(0,2000)
+      status.textContent='Transcript ready. Review it below.'
+      pulse()
+    }catch{status.textContent='No transcript available. Retry or type a note.'}
+    finally{busy=record.disabled=transcribe.disabled=upload.disabled=send.disabled=f.transcript.readOnly=false}
+  }
   function pulse(){
     const value=(voice?f.transcript:f.message).value.trim()
     const words=value.match(/\S+/g)||[]
@@ -142,7 +183,7 @@ export function contact(root,env){
     clearTimeout(timer);clearInterval(ticker)
     if(recorder?.state==='recording')recorder.stop()
     stream?.getTracks().forEach(t=>t.stop())
-    try{recognition?.stop()}catch{}
+
   }
   function switchMode(next){
     if(busy)return
@@ -158,39 +199,31 @@ export function contact(root,env){
   modes.forEach((b,i)=>b.onclick=()=>switchMode(i===1));switchMode(false)
   record.onclick=async()=>{
     if(recorder?.state==='recording'){finish();return}
-    record.disabled=true
+    record.disabled=upload.disabled=send.disabled=true
+    transcribe.hidden=true
     try{
       if(!window.MediaRecorder||!navigator.mediaDevices)throw Error()
       stream=await navigator.mediaDevices.getUserMedia({audio:true})
-      if(!voice){finish();return}
+      if(!voice){finish();upload.disabled=send.disabled=false;return}
       const chunks=[]
-      recorder=new MediaRecorder(stream)
-      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+      const mimeType=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))
+      const current=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:64000})
+      recorder=current
+      current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
       const start=Date.now()
-      recorder.onstop=()=>{
-        if(player.src)URL.revokeObjectURL(player.src)
-        clip=new Blob(chunks,{type:recorder.mimeType})
-        player.src=save.href=URL.createObjectURL(clip)
-        save.download='voice-note.'+(clip.type.includes('mp4')?'m4a':'webm')
-        player.hidden=save.hidden=false;record.textContent='Record again'
-        status.textContent='Ready to review';send.disabled=false
+      current.onstop=()=>{
+        finish()
+        review(new Blob(chunks,{type:current.mimeType}))
+        upload.disabled=send.disabled=false
       }
-      recorder.start();send.disabled=true;player.pause();player.hidden=save.hidden=true
+      current.start()
+      clip=null;player.pause();player.hidden=save.hidden=true
       record.textContent='■ Stop recording';status.textContent='Recording · 0s'
       ticker=setInterval(()=>status.textContent='Recording · '+Math.floor((Date.now()-start)/1000)+'s',1000)
       timer=setTimeout(finish,60000)
-      const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-      if(Speech&&$('.transcribe')?.checked){
-        try{recognition=new Speech();recognition.continuous=true;recognition.lang='en-IN'
-          recognition.onresult=e=>{f.transcript.value=Array.from(e.results,r=>r[0].transcript).join(' ').slice(0,2000);pulse()}
-          recognition.onerror=()=>{status.textContent='Transcription unavailable. You can add a note manually.'}
-          recognition.start()
-        }catch{}
-      }
-    }catch{finish();status.textContent='Microphone unavailable. Check browser permissions or use text.'}
+    }catch{finish();upload.disabled=send.disabled=false;transcribe.hidden=!clip;status.textContent='Microphone unavailable. Upload a recording or use text.'}
     finally{record.disabled=false}
   }
-  if(window.SpeechRecognition||window.webkitSpeechRecognition)record.insertAdjacentHTML('beforebegin','<label class="opt"><input type="checkbox" class="transcribe"> Transcribe using browser speech services</label>')
   addEventListener('pagehide',finish)
   form.onsubmit=async e=>{
     e.preventDefault()
@@ -201,21 +234,20 @@ export function contact(root,env){
     const data={name:f.sender.value.trim(),email:f.email.value,intent:voice?'Voicemail':f.intent.value,message:(voice?f.transcript:f.message).value.trim()||'(Voice note)'}
     const href='mailto:harshvardhansingh.ds@gmail.com?subject='+encodeURIComponent(data.intent)+'&body='+encodeURIComponent([data.message,data.name,data.email].join('\n'))
     if(!online){location.href=href;return}
-    busy=record.disabled=send.disabled=true;feedback.textContent='Sending…'
+    busy=record.disabled=send.disabled=upload.disabled=transcribe.disabled=true;feedback.textContent='Sending…'
     try{
       if(voice){
-        data.base64Audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(clip)})
-        data.time=Number.isFinite(player.duration)?Math.round(player.duration)+'s':'Voice note'
+        data.base64Audio=await encode(clip)
+        data.seconds=Number.isFinite(player.duration)?player.duration:null
       }
-      const key=env.VITE_SUPABASE_ANON_KEY
-      const r=await fetch(env.VITE_SUPABASE_URL+'/functions/v1/send-email',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
-      if(!r.ok||(await r.json()).error)throw Error()
-      feedback.textContent='Message sent. Thank you!'
+      const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,action:'send'}),signal:AbortSignal.timeout(30000)})
+      if(!r.ok||!(await r.json()).accepted)throw Error()
+      feedback.textContent='Accepted for delivery. Thank you!'
       form.reset();pulse()
-      if(voice){clip=null;player.pause();URL.revokeObjectURL(player.src);player.removeAttribute('src');player.hidden=save.hidden=true;record.textContent='● Start recording';status.textContent='Up to 60 seconds'}
+      if(voice){clip=null;player.pause();URL.revokeObjectURL(player.src);player.removeAttribute('src');player.hidden=save.hidden=transcribe.hidden=true;record.textContent='● Start recording';status.textContent='Up to 60 seconds'}
     }catch{
       feedback.textContent=voice?'Delivery unconfirmed. Save and attach your recording. ':'Delivery unconfirmed. '
       const link=document.createElement('a');link.href=href;link.textContent='Open email draft ↗';feedback.append(link)
-    }finally{busy=record.disabled=send.disabled=false}
+    }finally{busy=record.disabled=send.disabled=upload.disabled=transcribe.disabled=false}
   }
 }
