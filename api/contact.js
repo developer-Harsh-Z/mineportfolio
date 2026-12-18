@@ -13,17 +13,6 @@ export default async function handler(req,res){
   const key=env(process.env.VITE_SUPABASE_ANON_KEY)
   const ref=env(process.env.VITE_SUPABASE_URL)?.match(/^(?:https?:\/\/)?([a-z0-9]{20})(?:\.supabase\.co)?(?:\/.*)?$/i)?.[1]
   const url=ref && 'https://'+ref+'.supabase.co'
-  if(req.method==='GET'){
-    let ready=false
-    try{
-      if(url && key){
-        const check=await fetch(url+'/functions/v1/send-email',{method:'OPTIONS',signal:AbortSignal.timeout(7000)})
-        ready=check.ok
-        if(!ready)console.warn('Contact preflight status',check.status)
-      }else console.warn('Contact configuration incomplete',!!url,!!key)
-    }catch(e){ console.warn('Contact preflight failed',e.cause?.code||e.name) }
-    return res.status(ready?200:503).json({reachable:ready})
-  }
   if(req.method!=='POST')return fail(405,'POST required')
   if(req.headers['sec-fetch-site']==='cross-site'||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'Invalid request')
   const ip=req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'unknown'
@@ -67,7 +56,8 @@ export default async function handler(req,res){
       payload.time=Number.isFinite(seconds)?Math.round(seconds)+' seconds':'Voice note'
       payload.audioFormat=ext
     }
-    const reply=await fetch(url+'/functions/v1/send-email',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+key},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)})
+    const options={method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'}
+    const reply=await fetch(url+'/functions/v1/send-email',{...options,headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+key},body:JSON.stringify(payload)})
     const data=await reply.json().catch(()=>null)
     if(!reply.ok||data?.error||!data?.id){
       console.warn('Delivery unavailable',reply.status,!!data?.error)
