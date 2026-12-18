@@ -9,6 +9,21 @@ function detect(b){
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store')
   const fail=(status,error)=>res.status(status).json({error})
+  const env=s=>s?.trim().replace(/^["']|["']$/g,'').trim()
+  const key=env(process.env.VITE_SUPABASE_ANON_KEY)
+  const ref=env(process.env.VITE_SUPABASE_URL)?.match(/^(?:https?:\/\/)?([a-z0-9]{20})(?:\.supabase\.co)?(?:\/.*)?$/i)?.[1]
+  const url=ref && 'https://'+ref+'.supabase.co'
+  if(req.method==='GET'){
+    let ready=false
+    try{
+      if(url && key){
+        const check=await fetch(url+'/functions/v1/send-email',{method:'OPTIONS',signal:AbortSignal.timeout(7000)})
+        ready=check.ok
+        if(!ready)console.warn('Contact preflight status',check.status)
+      }else console.warn('Contact configuration incomplete',!!url,!!key)
+    }catch(e){ console.warn('Contact preflight failed',e.cause?.code||e.name) }
+    return res.status(ready?200:503).json({reachable:ready})
+  }
   if(req.method!=='POST')return fail(405,'POST required')
   if(req.headers['sec-fetch-site']==='cross-site'||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'Invalid request')
   const ip=req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'unknown'
@@ -45,7 +60,6 @@ export default async function handler(req,res){
     if(action!=='send'||![name,email,message,intent].every(s=>typeof s==='string'&&s.trim())||
        name.length>90||email.length>180||message.length>2000||intent.length>40||/[\r\n]/.test(name+email+intent)||
        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!!audio!==(intent==='Voicemail'))return fail(400,'Invalid contact details')
-    const key=process.env.VITE_SUPABASE_ANON_KEY?.trim(),url=process.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/,'')
     if(!key||!url)return fail(503,'Delivery unavailable')
     const payload={name:clean(name),email:clean(email),intent:clean(intent),message:clean(message).replaceAll('\n','<br>')}
     if(audio){
@@ -60,5 +74,5 @@ export default async function handler(req,res){
       return fail(502,'Delivery unconfirmed')
     }
     return res.json({accepted:true})
-  }catch(e){console.warn('Contact service unavailable',e.name);return fail(502,'Service unavailable')}
+  }catch(e){console.warn('Contact service unavailable',e.cause?.code||e.name);return fail(502,'Service unavailable')}
 }
