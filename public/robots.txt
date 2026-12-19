@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mineportfolio-tau.vercel.app/sitemap.xml
+Sitemap: https://harshvardhan-cs.vercel.app/sitemap.xml

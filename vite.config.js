@@ -1,6 +1,6 @@
 import {defineConfig} from 'vite'
 import {readFileSync,writeFileSync} from 'node:fs'
-const site='https://mineportfolio-tau.vercel.app'
+const site='https://harshvardhan-cs.vercel.app'
 const title='Harsh Vardhan Singh | Python, AI and Data Science Portfolio'
 const description='Explore Python and AI applications by Harsh Vardhan Singh, including CallRecap, Scan Save, FloodCtrlPulse and DSS. Visit his interactive 3D studio.'
 const person={'@type':'Person',name:'Harsh Vardhan Singh',url:site+'/',image:site+'/images/harsh_img.webp',sameAs:['https://github.com/developer-Harsh-Z','https://www.linkedin.com/in/harshvardhansingh775/']}
